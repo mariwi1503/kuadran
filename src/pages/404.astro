@@ -1,0 +1,18 @@
+---
+// Static hosts show one file for every missing address, so this page speaks both languages.
+import Base from '../layouts/Base.astro';
+import { pageUrl } from '../i18n/site';
+---
+<Base lang="en" title="Page not found | Kuadran Teknologi" description="This page does not exist or has moved." hidden>
+  <section class="dark phero">
+    <div class="wrap">
+      <h1 class="d1" style="max-width: 11em">This page is not here.</h1>
+      <p class="lead">It may have moved, or the address has a typing error.</p>
+      <p class="lead" lang="id" style="margin-top: 8px">Halaman ini tidak ada. Mungkin sudah dipindahkan, atau alamatnya salah ketik.</p>
+      <div class="acts" style="margin-top: 40px">
+        <a class="btn btn-red" href={pageUrl('home', 'en')}>Back to Home</a>
+        <a class="btn btn-line" href={pageUrl('home', 'id')} lang="id" hreflang="id">Kembali ke Beranda</a>
+      </div>
+    </div>
+  </section>
+</Base>

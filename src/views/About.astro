@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import { meta } from '../i18n/meta';
+import Clients from '../components/Clients.astro';
+import Cta from '../components/Cta.astro';
+import scene from '../assets/scenes/about.webp';
+import director from '../assets/director.webp';
+import map from '../assets/map.svg?url';
+import { allClients } from '../data/clients';
+import type { Lang } from '../i18n/site';
+import { about } from '../i18n/about';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = about[lang];
+---
+<Base lang={lang} {...meta[lang].about} current="about">
+  <section class="dark phero">
+    <div class="wrap">
+      <h1 class="d1" style="max-width: 12em">{t.heading}</h1>
+      <p class="lead">{t.lead}</p>
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="txt l">
+      <h2 class="d2">{t.roots.heading}</h2>
+      {t.roots.text.map((p, i) => <p class="mute" style={`margin-top: ${i ? 20 : 28}px`}>{p}</p>)}
+    </div>
+    <div class="pic"><img src={scene.src} width="1100" height="1200" alt={t.roots.alt}></div>
+  </section>
+
+  <section class="mist dir">
+    <div class="wrap g12">
+      <div class="who-pic" style="grid-column: 1 / span 5"><svg viewBox="9 1 59 59" aria-hidden="true"><path d="M37.45 2 64.9 29.1H37.1V56.7L9.9 29.45Z" fill="#D2D2D2"></path><path d="M39.1 31H66.9L39.1 58.8Z" fill="#BE3826"></path></svg><img src={director.src} width="543" height="858" alt={t.director.alt} loading="lazy"></div>
+      <div class="who-txt" style="grid-column: 7 / span 6">
+        <h2 class="d4 mute">{t.director.heading}</h2>
+        <blockquote class="d3" style="font-weight: 600; line-height: 1.28">{t.director.quote}</blockquote>
+        <p><b>Algifanri Maulana, S.Si., M.MSI.</b><br><span class="mute">{t.director.role}</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap g12" style="row-gap: 48px">
+      <h2 class="d2" style="grid-column: 1 / span 5">{t.history.heading}</h2>
+      <ol class="rows" style="grid-column: 6 / span 7">{t.history.items.map((x) => <li><h3 class="d3">{x.title}</h3><p class="mute">{x.text}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="sec dark">
+    <div class="wrap g12" style="row-gap: 72px">
+      <div style="grid-column: 1 / span 9"><h2 class="d4 mute" style="margin-bottom: 20px">{t.vision.title}</h2><p class="d2">{t.vision.text}</p></div>
+      <div style="grid-column: 5 / span 8"><h2 class="d4 mute" style="margin-bottom: 20px">{t.mission.title}</h2><p class="d2">{t.mission.text}</p></div>
+    </div>
+  </section>
+
+  <section class="dark" style="padding-bottom: 136px"><div class="wrap">
+    <div class="head" style="margin-bottom: 48px; padding-top: 72px; border-top: 1px solid #474747"><h2 class="d2">{t.where.heading}</h2><p class="mute body">{t.where.text}</p></div>
+    <img src={map} width="1000" height="381" alt={t.where.alt} style="width: 100%" loading="lazy">
+    <dl class="stats">{t.where.stats.map((x) => <div><dt>{x.title}</dt><dd class="mute">{x.text}</dd></div>)}</dl>
+  </div></section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="head"><h2 class="d2">{t.org.heading}</h2><p class="mute body">{t.org.text}</p></div>
+      <div class="org">
+        <div class="top d3">{t.org.board}</div>
+        <div class="main"><h3 class="d3">{t.org.main}</h3><ul>{t.org.teams.map((x) => <li>{x}</li>)}</ul></div>
+        {t.org.divisions.map((x) => <div><h3 class="d4">{x}</h3></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top: 0">
+    <div class="wrap">
+      <h2 class="d2" style="margin-bottom: 72px">{t.values.heading}</h2>
+      <ul class="quad">{t.values.items.map((x, i) => <li class={`q${i + 1}`}><h3 class="d3">{x.title}</h3><p class="mute" style="margin-top: 14px">{x.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="sec mist">
+    <div class="wrap">
+      <div class="head"><h2 class="d2">{t.tech.heading}</h2><p class="mute body">{t.tech.text}</p></div>
+      <ul class="led">{t.tech.items.map((x) => <li><h3 class="d3">{x.title}</h3><p class="d4">{x.tools}</p><p class="mute">{x.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap g12" style="row-gap: 48px">
+      <h2 class="d2" style="grid-column: 1 / span 5">{t.why.heading}</h2>
+      <ul class="rows" style="grid-column: 6 / span 7">{t.why.items.map((x) => <li><h3 class="d3">{x.title}</h3><p class="mute">{x.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top: 0">
+    <div class="wrap">
+      <h2 class="d2" style="margin-bottom: 56px">{t.customers}</h2>
+      <Clients ids={allClients} />
+    </div>
+  </section>
+
+  <Cta lang={lang} heading={t.cta} />
+</Base>

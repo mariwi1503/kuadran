@@ -1,0 +1,133 @@
+---
+import { company, localize, serviceIds, type Lang } from '../i18n/site';
+import { contact } from '../i18n/contact';
+import { ui } from '../i18n/ui';
+import { privacy } from '../i18n/privacy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = contact[lang];
+const f = t.form;
+// Where the form is sent. Empty until the hosting is chosen, and then nothing can be sent:
+// the visitor is told so and pointed to WhatsApp and email. See .env.example.
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+---
+<form data-contact method="post" action={endpoint || undefined} data-endpoint={endpoint} data-required={f.required} data-bad-email={f.badEmail} data-send={f.send} data-sending={f.sending} data-whatsapp={company.whatsapp.href} data-email={company.email} style="display: flex; flex-direction: column; gap: 28px">
+  <h2 class="d3">{f.heading}</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 28px 24px; align-items: start">
+    <label class="fld">{f.name}<input type="text" name="name" autocomplete="name" maxlength="200" required></label>
+    <label class="fld">{f.company}<input type="text" name="company" autocomplete="organization" maxlength="200"></label>
+    <label class="fld">{f.email}<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+    <label class="fld">{f.phone}<input type="tel" name="phone" autocomplete="tel" maxlength="50"></label>
+  </div>
+  <label class="fld">{f.service}<select name="service"><option>{f.unsure}</option>{serviceIds.map((id) => <option>{ui[lang].services[id]}</option>)}</select></label>
+  <label class="fld">{f.message}<textarea name="message" maxlength="5000" required></textarea></label>
+  <!-- People never see this field. Whatever fills it in is a bot, and the receiving end must drop the message. -->
+  <div class="trap" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+  <div class="fail" data-failed role="alert" hidden>
+    <h3 class="d4">{t.failed.heading}</h3>
+    <p class="mute">{t.failed.text}</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 4px 28px"><a class="lnk" data-by-whatsapp href={company.whatsapp.href}>{t.failed.whatsapp}</a><a class="lnk" data-by-email href={`mailto:${company.email}`}>{t.failed.email}</a></div>
+  </div>
+  <noscript><p class="mute">{f.noScript}</p></noscript>
+  <div class="full"><button type="submit" class="btn btn-red" disabled>{f.send}</button></div>
+  <p class="small"><a class="lnk" href={localize('/privacy/', lang)}>{privacy[lang].link}</a></p>
+</form>
+<div data-sent hidden>
+  <div style="background: #F4F4F4; padding: 56px 40px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
+    <h2 class="d2" tabindex="-1">{t.sent.heading}</h2><p class="mute body">{t.sent.text}</p>
+    <button type="button" class="lnk">{t.sent.again}</button>
+  </div>
+</div>
+
+<script>
+  type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+  const form = document.querySelector<HTMLFormElement>('[data-contact]')!;
+  const sent = document.querySelector<HTMLElement>('[data-sent]')!;
+  const failed = form.querySelector<HTMLElement>('[data-failed]')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const fields = [...form.querySelectorAll<Field>('.fld input, .fld select, .fld textarea')];
+  const text = form.dataset;
+
+  form.noValidate = true; // our own messages, in the language of the page
+  button.disabled = false;
+
+  const problem = (el: Field) => {
+    if (el.required && !el.value.trim()) return text.required!;
+    if (el.validity.typeMismatch) return text.badEmail!;
+    return '';
+  };
+  const show = (el: Field) => {
+    const message = problem(el);
+    const id = `${el.name}-error`;
+    let note = document.getElementById(id);
+    if (!message) {
+      note?.remove();
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+      return true;
+    }
+    if (!note) {
+      note = Object.assign(document.createElement('span'), { id, className: 'err' });
+      el.after(note);
+    }
+    note.textContent = message;
+    el.setAttribute('aria-invalid', 'true');
+    el.setAttribute('aria-describedby', id);
+    return false;
+  };
+  // Complain only after a first attempt to send, then clear each message as soon as it is solved.
+  fields.forEach((el) => el.addEventListener('input', () => { if (el.hasAttribute('aria-invalid')) show(el); }));
+
+  const deliver = async () => {
+    if (!text.endpoint) return false;
+    try {
+      const answer = await fetch(text.endpoint, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(20000),
+      });
+      return answer.ok;
+    } catch {
+      return false;
+    }
+  };
+
+  /** The filled-in fields as plain text, so nothing has to be typed again. */
+  const summary = () => fields
+    .filter((el) => el.value.trim())
+    .map((el) => `${el.closest('label')!.firstChild!.textContent!.trim()}: ${el.value.trim()}`)
+    .join('\n');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (button.disabled) return;
+    failed.hidden = true;
+    const wrong = fields.filter((el) => !show(el));
+    if (wrong.length) return wrong[0].focus();
+
+    button.disabled = true;
+    button.textContent = text.sending!;
+    const ok = await deliver();
+    button.disabled = false;
+    button.textContent = text.send!;
+
+    if (ok) {
+      form.reset();
+      form.style.display = 'none';
+      sent.hidden = false;
+      sent.querySelector('h2')!.focus();
+    } else {
+      const body = encodeURIComponent(summary());
+      failed.querySelector<HTMLAnchorElement>('[data-by-whatsapp]')!.href = `${text.whatsapp}?text=${body}`;
+      failed.querySelector<HTMLAnchorElement>('[data-by-email]')!.href = `mailto:${text.email}?body=${body}`;
+      failed.hidden = false;
+    }
+  });
+  sent.querySelector('button')!.addEventListener('click', () => {
+    sent.hidden = true;
+    form.style.display = 'flex';
+    fields[0].focus();
+  });
+</script>

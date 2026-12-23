@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import { meta } from '../i18n/meta';
+import Cta from '../components/Cta.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projectSlugs, tags } from '../data/projects';
+import type { Lang } from '../i18n/site';
+import { projectsCopy } from '../i18n/projects';
+import { labels } from '../i18n/project-details';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = projectsCopy[lang];
+---
+<Base lang={lang} {...meta[lang].projects} current="projects">
+  <section class="dark phero">
+    <div class="wrap">
+      <h1 class="d1" style="max-width: 11em">{t.heading}</h1>
+      <p class="lead">{t.lead}</p>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top: 72px">
+    <div class="wrap">
+      <div class="tabs" role="group" aria-label={t.filter}>
+        <button type="button" data-tag="" aria-pressed="true">{t.all}</button>
+        {tags.map((tag) => <button type="button" data-tag={tag} aria-pressed="false">{t.tags[tag]}</button>)}
+      </div>
+      <p class="mute" aria-live="polite" style="margin: 28px 0 40px" data-count data-one={t.one} data-many={t.many}>{projectSlugs.length} {t.many}</p>
+      <div class="pgrid">
+        {projectSlugs.map((slug) => <ProjectCard slug={slug} lang={lang} {...t.items[slug]} view={labels[lang].view} heading="h2" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist">
+    <div class="wrap">
+      <div class="head"><h2 class="d2">{t.rest.heading}</h2><p class="mute body">{t.rest.text}</p></div>
+      <ul class="led duo">{t.rest.items.map((x) => <li><h3 class="d3">{x.title}</h3><p class="lead">{x.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <Cta lang={lang} heading={t.cta} />
+</Base>
+
+<script>
+  import { reveal } from '../scripts/reveal';
+  reveal();
+
+  const grid = document.querySelector<HTMLElement>('.pgrid')!;
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-tag]');
+  const cards = [...grid.querySelectorAll<HTMLElement>('.proj')];
+
+  tabs.forEach((tab) => tab.addEventListener('click', () => {
+    tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === tab)));
+    const tag = tab.dataset.tag!;
+    const shown = cards.filter((c) => !tag || c.dataset.tags!.split(' ').includes(tag));
+    // Taken out rather than hidden: the first card in the grid is the wide one.
+    grid.replaceChildren(...shown);
+    count.textContent = `${shown.length} ${shown.length === 1 ? count.dataset.one : count.dataset.many}`;
+  }));
+</script>

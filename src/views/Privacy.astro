@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Lang } from '../i18n/site';
+import { meta } from '../i18n/meta';
+import { privacy } from '../i18n/privacy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = privacy[lang];
+---
+<Base lang={lang} {...meta[lang].privacy}>
+  <section class="dark phero">
+    <div class="wrap">
+      <h1 class="d1" style="max-width: 11em">{t.heading}</h1>
+      <p class="lead">{t.lead}</p>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="wrap">
+      <ul class="rows">{t.items.map((x) => <li><h2 class="d3">{x.title}</h2><p class="mute">{x.text}</p></li>)}</ul>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,101 @@
+---
+import still0 from '../assets/hero/hero-still-0.webp';
+import still1 from '../assets/hero/hero-still-1.webp';
+import still2 from '../assets/hero/hero-still-2.webp';
+import still3 from '../assets/hero/hero-still-3.webp';
+import { pageUrl, type Lang } from '../i18n/site';
+import { home } from '../i18n/home';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = home[lang].hero;
+const stills = [still0, still1, still2, still3].map((s) => s.src);
+const start = 3; // Custom Apps
+---
+<section class="dark hero" data-hero data-stills={JSON.stringify(stills)} data-alt={t.alt} data-active={start}>
+  <div class="hero-in">
+    <div class="wrap copy">
+      <div class="hero-txt">
+        <h1 class="d1">{t.heading}</h1>
+        <p class="lead">{t.lead}</p>
+        <div class="acts">
+          <a class="btn btn-red" href={pageUrl('services', lang)}>{t.solutions}</a>
+          <a class="btn btn-line" href={pageUrl('contact', lang)}>{t.talk}</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-stage">
+      <canvas role="img" aria-label={t.canvas}></canvas>
+      <noscript><img src={stills[start]} width="1200" height="1040" alt={t.alt}></noscript>
+    </div>
+    <div class="wrap">
+      <div class="hero-pick" role="group" aria-label={t.choose}>
+        {t.picks.map((p, i) => <button type="button" aria-pressed={i === start ? 'true' : 'false'}><b>{p.title}</b><span>{p.text}</span></button>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const stage = hero.querySelector<HTMLElement>('.hero-stage')!;
+  const canvas = stage.querySelector('canvas')!;
+  const stills: string[] = JSON.parse(hero.dataset.stills!);
+  const buttons = [...hero.querySelectorAll<HTMLButtonElement>('.hero-pick button')];
+
+  let active = Number(hero.dataset.active);
+  let scene: { choose(i: number): void; destroy(): void } | null = null;
+  let still: HTMLImageElement | null = null;
+  let hurry = false; // an app was chosen before the scene was there, so do not keep the visitor waiting
+
+  const choose = (i: number) => {
+    hurry = true;
+    if (i !== active) {
+      active = i;
+      buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+      if (still) still.src = stills[i];
+    }
+    scene?.choose(i);
+  };
+  buttons.forEach((b, i) => {
+    for (const type of ['click', 'mouseenter', 'focus']) b.addEventListener(type, () => choose(i));
+  });
+
+  /** Without WebGL, or when its context is lost, a picture of the same model takes over for good. */
+  const showStill = () => {
+    if (still) return;
+    clearTimeout(limit);
+    scene?.destroy();
+    scene = null;
+    still = Object.assign(new Image(1200, 1040), { alt: hero.dataset.alt!, src: stills[active] });
+    canvas.replaceWith(still);
+    stills.forEach((src) => { new Image().src = src; }); // so the next change does not flicker
+  };
+
+  let limit: ReturnType<typeof setTimeout> | undefined;
+  const start = async () => {
+    limit = setTimeout(showStill, 8000);
+    try {
+      const { buildHero } = await import('../scripts/hero-scene.js');
+      if (still) return;
+      scene = buildHero(canvas, stage, { active, hurry, onChoose: choose, onLost: showStill });
+      clearTimeout(limit);
+    } catch {
+      showStill();
+    }
+  };
+
+  const seen = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    seen.disconnect();
+    start();
+  });
+  seen.observe(stage);
+
+  // Leaving the page is the unmount. A page kept in the back/forward cache keeps its scene.
+  window.addEventListener('pagehide', (e) => {
+    if (e.persisted) return;
+    scene?.destroy();
+    scene = null;
+  });
+</script>

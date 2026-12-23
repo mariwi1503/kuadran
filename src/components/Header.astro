@@ -1,0 +1,60 @@
+---
+import logo from '../assets/logo.svg?url';
+import LangToggle from './LangToggle.astro';
+import { pages, pageUrl, type Lang, type Page } from '../i18n/site';
+import { ui } from '../i18n/ui';
+
+interface Props { lang: Lang; current?: Page }
+const { lang, current } = Astro.props;
+const t = ui[lang];
+const talk = pageUrl('contact', lang);
+---
+<div class="kt bare"><header class="hdr" data-header>
+  <div class="wrap">
+    <a class="logo" href={pageUrl('home', lang)} aria-label={t.homeLink}><img src={logo} width="848" height="236" alt=""></a>
+    <nav class="nav" aria-label={t.mainNav}>
+      {pages.map((p) => <a href={pageUrl(p, lang)} aria-current={p === current ? 'page' : undefined}>{t.nav[p]}</a>)}
+    </nav>
+    <div class="util">
+      <LangToggle lang={lang} />
+      <a class="btn btn-red" href={talk}>{t.talk}</a>
+    </div>
+    <button type="button" class="burger" aria-label={t.openMenu} aria-expanded="false" aria-controls="menu" data-open={t.openMenu} data-close={t.closeMenu}>
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#3B3B3B" stroke-width="2" aria-hidden="true"><path d="M2 8h22M8 18h16"></path></svg>
+    </button>
+  </div>
+  <div class="sheet" id="menu" hidden>
+    <nav aria-label={t.mobileNav}>
+      {pages.map((p) => <a class="big" href={pageUrl(p, lang)} aria-current={p === current ? 'page' : undefined}>{t.nav[p]}</a>)}
+    </nav>
+    <div class="row"><LangToggle lang={lang} /></div>
+    <a class="btn btn-red" href={talk}>{t.talk}</a>
+  </div>
+</header></div>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const burger = header.querySelector<HTMLButtonElement>('.burger')!;
+  const sheet = header.querySelector<HTMLElement>('.sheet')!;
+
+  const paint = () => header.classList.toggle('on', window.scrollY > 24 || !sheet.hidden);
+  const setOpen = (open: boolean) => {
+    sheet.hidden = !open;
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', (open ? burger.dataset.close : burger.dataset.open)!);
+    paint();
+  };
+
+  burger.addEventListener('click', () => setOpen(sheet.hidden !== false));
+  sheet.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !sheet.hidden) {
+      setOpen(false);
+      burger.focus();
+    }
+  });
+  document.addEventListener('scroll', paint, { passive: true });
+  paint();
+</script>

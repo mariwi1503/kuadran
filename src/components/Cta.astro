@@ -1,0 +1,13 @@
+---
+import art from '../assets/scenes/cta.webp';
+import { pageUrl, type Lang } from '../i18n/site';
+interface Props { lang: Lang; heading: string }
+const { lang, heading } = Astro.props;
+---
+<section class="dark cta sec" style="min-height: 560px">
+  <div class="wrap copy">
+    <h2 class="d2" style="max-width: 11em">{heading}</h2>
+    <div class="full" style="margin-top: 40px"><a class="btn btn-red" href={pageUrl('contact', lang)}>{lang === 'id' ? 'Mulai Percakapan' : 'Start a Conversation'}</a></div>
+  </div>
+  <img class="art" src={art.src} width="1300" height="1000" alt="" style="width: 680px" loading="lazy">
+</section>

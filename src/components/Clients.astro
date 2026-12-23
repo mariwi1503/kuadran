@@ -1,0 +1,7 @@
+---
+import { client, type ClientId } from '../data/clients';
+interface Props { ids: ClientId[] }
+---
+<ul class="clients">
+  {Astro.props.ids.map(client).map((c) => <li><img src={c.src} width={c.width} height={c.height} alt={c.name} loading="lazy"></li>)}
+</ul>

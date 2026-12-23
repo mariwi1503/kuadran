@@ -1,0 +1,43 @@
+---
+import logo from '../assets/logo.svg?url';
+import LangSwitch from './LangSwitch.astro';
+import { company, pages, pageUrl, serviceIds, serviceUrl, type Lang } from '../i18n/site';
+import { ui } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<div class="kt bare"><footer class="ftr">
+  <div class="wrap">
+    <div class="cols">
+      <div style="display: flex; flex-direction: column; gap: 22px; align-items: flex-start">
+        <a class="logo" href={pageUrl('home', lang)} aria-label={t.homeLink}><img src={logo} width="848" height="236" alt=""></a>
+        <p class="mute" style="max-width: 24em">{t.about}</p>
+        <a class="lnk" href={company.profilePdf}>{t.downloadProfile}</a>
+      </div>
+      <nav aria-label={t.footerNav}>
+        <h2>{t.companyHeading}</h2>
+        <ul>{pages.map((p) => <li><a href={pageUrl(p, lang)}>{t.nav[p]}</a></li>)}</ul>
+      </nav>
+      <div>
+        <h2>{t.servicesHeading}</h2>
+        <ul>{serviceIds.map((id) => <li><a href={serviceUrl(id, lang)}>{t.services[id]}</a></li>)}</ul>
+      </div>
+      <div>
+        <h2>{t.contactHeading}</h2>
+        <ul>
+          <li><a href={company.phone.href}>{company.phone.label}</a></li>
+          <li><a href={company.whatsapp.href}>WhatsApp {company.whatsapp.label}</a></li>
+          <li><a href={`mailto:${company.email}`}>{company.email}</a></li>
+        </ul>
+        <address class="mute" style="font-style: normal; margin-top: 10px">{company.address.map((line, i) => <>{i > 0 && <br>}{line}</>)}</address>
+        <ul style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 0 20px"><li><a href={company.linkedin}>LinkedIn</a></li><li><a href={company.x}>X</a></li></ul>
+      </div>
+    </div>
+    <div class="end mute">
+      <span>© {new Date().getFullYear()} {company.name}</span>
+      <LangSwitch lang={lang} />
+    </div>
+  </div>
+</footer></div>

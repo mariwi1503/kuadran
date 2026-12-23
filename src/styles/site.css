@@ -1,0 +1,67 @@
+/* Additions to kuadran.css. kuadran.css stays identical to design/kuadran.css. */
+
+/* The design loads weights 500 to 800 only, so 500 is also what normal text gets. */
+@font-face{
+  font-family:"Plus Jakarta Sans";
+  src:url("../assets/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  font-weight:500 800;font-style:normal;font-display:swap;
+}
+body{margin:0}
+
+/* The language switch in the footer is a pair of links here, not buttons: each language has its own URL. */
+.lang a{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:44px;font-size:14px;font-weight:600;color:var(--mute-light)}
+.lang a[aria-current=true]{color:var(--logo);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:7px}
+
+/* Header: one link with a globe and the current language, which leads to the other language. */
+.globe{display:inline-flex;align-items:center;gap:7px;min-width:44px;min-height:44px;font-size:15px;font-weight:600;transition:color .25s var(--ease)}
+.globe:hover{color:var(--red-hover)}
+
+/* The header always has the small size that the design uses after scrolling. Changing size
+   during the scroll showed as a jump, so scrolling only adds the thin line below. */
+.kt{--bar:72px}
+.hdr .wrap{height:var(--bar)}
+.hdr .logo img{height:44px}
+
+/* The menu sits in the exact middle of the page, whatever the width of the logo and the buttons. */
+@container kt (min-width:1180.02px){
+  .hdr .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .hdr .logo{justify-self:start}.hdr .nav{margin:0}.hdr .util{justify-self:end}
+}
+
+/* The bar is sticky, so an open menu must scroll by itself on short screens. */
+.sheet{max-height:calc(100dvh - var(--bar));box-sizing:border-box;overflow-y:auto}
+@container kt (min-width:1180.02px){.sheet{display:none}}
+
+.skip{position:absolute;left:24px;top:-100px;z-index:40;background:var(--white);color:var(--logo);padding:14px 20px;font-weight:600}
+.skip:focus{top:20px}
+
+/* Scroll reveal, see src/scripts/reveal.ts */
+[data-reveal]{transition:opacity .7s var(--ease),transform .7s var(--ease)}
+[data-reveal].wait{opacity:0;transform:translateY(24px)}
+@media print{[data-reveal].wait{opacity:1;transform:none}}
+
+/* Projects without a case study yet are not links, so they do not react to the pointer. */
+div.proj:hover .stage>img{transform:none}
+
+/* Services opened from a link such as /services#web stop below the sticky header. */
+.svcx>li{scroll-margin-top:var(--bar)}
+
+/* Form errors, not drawn in the design. Built from its colors and type. */
+.fld .err{color:var(--red-hover);font-size:15px;line-height:1.4}
+.fld [aria-invalid=true]{border-color:var(--red)}
+.fail{border-left:4px solid var(--red);background:var(--mist);padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.fail[hidden]{display:none}
+.trap{position:absolute;left:-9999px}
+/* A field that gets the focus after a failed attempt must not end up under the sticky header. */
+.fld input,.fld select,.fld textarea{scroll-margin:130px 0 60px}
+
+/* Ledger with two columns. The design keeps them on phones, where they cut words in half, so they stack there. */
+.led.duo>li{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
+@container kt (max-width:560px){.led.duo>li{grid-template-columns:minmax(0,1fr)}}
+
+/* Client logos always show their own colors. The design has them grey until hover. */
+.clients img{filter:none;opacity:1}
+
+/* Pictures in the phone and screen frames, edge to edge inside the frame */
+.photo{width:100%;height:100%;padding:0!important}
+.photo img{width:100%;height:100%;object-fit:cover}

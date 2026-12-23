@@ -1,0 +1,11 @@
+---
+import ProjectDetail from '../../../views/ProjectDetail.astro';
+import type { ProjectSlug } from '../../../data/projects';
+import { details } from '../../../i18n/project-details';
+
+export function getStaticPaths() {
+  return (Object.keys(details.id) as ProjectSlug[]).map((slug) => ({ params: { slug } }));
+}
+const slug = Astro.params.slug as ProjectSlug;
+---
+<ProjectDetail lang="id" slug={slug} />

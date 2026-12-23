@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.DS_Store
+.claude/settings.local.json
+
+# Design reference, kept on this computer only
+/design/

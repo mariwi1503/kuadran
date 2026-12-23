@@ -1,0 +1,34 @@
+---
+import Photo from './Photo.astro';
+import { projects, type ProjectSlug } from '../data/projects';
+import { localize, type Lang } from '../i18n/site';
+import { details } from '../i18n/project-details';
+
+interface Props {
+  slug: ProjectSlug;
+  lang: Lang;
+  type: string;
+  text: string;
+  view: string;
+  heading?: 'h2' | 'h3';
+  /** Size and crop of the scene, from the design. */
+  style?: string;
+  stage?: string;
+  scene?: string;
+  /** Device frame with the picture of the project. Leave out for a scene without a device. */
+  device?: 'phone' | 'screen';
+  deviceStyle?: string;
+}
+const { slug, lang, type, text, view, heading: Heading = 'h3', style, stage, scene, device, deviceStyle } = Astro.props;
+const project = projects[slug];
+// A project becomes a link once its case study exists in src/i18n/project-details.ts.
+const ready = slug in details[lang];
+const Card = ready ? 'a' : 'div';
+---
+<Card class="proj" href={ready ? localize(`/projects/${slug}/`, lang) : undefined} style={style} data-tags={project.tags.join(' ')}>
+  <div class="stage" style={stage} data-reveal>
+    <img src={project.scene.src} alt="" loading="lazy" style={scene}>
+    {device && <div class={device} style={deviceStyle}><Photo id={project.photo} /></div>}
+  </div>
+  <div class="cap"><Heading class="d3">{project.name}</Heading><span class="mute">{type}</span><p class="mute">{text}</p>{ready && <span class="lnk">{view}</span>}</div>
+</Card>

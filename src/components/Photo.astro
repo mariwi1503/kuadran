@@ -1,0 +1,9 @@
+---
+import { stock, type StockId } from '../data/stock';
+
+/** A picture inside a phone or screen frame. Leave alt out where the text beside it says enough. */
+interface Props { id: StockId; alt?: string; eager?: boolean }
+const { id, alt = '', eager = false } = Astro.props;
+const image = stock(id);
+---
+<div class="photo" data-picture-slot><img src={image.src} width={image.width} height={image.height} alt={alt} loading={eager ? undefined : 'lazy'}></div>

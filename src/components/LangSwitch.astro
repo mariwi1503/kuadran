@@ -1,0 +1,13 @@
+---
+import { alternate, locales, type Lang } from '../i18n/site';
+import { ui } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const order = [...locales].reverse(); // ID first, as in the design
+---
+<span class="lang" role="group" aria-label={ui[lang].language}>
+  {order.map((l) => (
+    <a href={alternate(Astro.url.pathname, l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+  ))}
+</span>

@@ -1,0 +1,170 @@
+---
+import Base from '../layouts/Base.astro';
+import { meta } from '../i18n/meta';
+import Hero from '../components/Hero.astro';
+import Clients from '../components/Clients.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import about from '../assets/scenes/about.webp';
+import cta from '../assets/scenes/cta.webp';
+import { homeClients } from '../data/clients';
+import type { ProjectSlug } from '../data/projects';
+import { pageUrl, serviceUrl, type Lang } from '../i18n/site';
+import { home } from '../i18n/home';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = home[lang];
+const s = t.services;
+
+type Layout = { slug: ProjectSlug; device: 'phone' | 'screen'; style: string; stage: string; scene?: string; deviceStyle?: string };
+const cards: Layout[] = [
+  { slug: 'siplapus-mobile', device: 'phone', style: 'grid-column: 1 / -1', stage: 'aspect-ratio: 1296 / 700' },
+  { slug: 'software-akuntansi-property', device: 'screen', style: 'grid-column: 1 / span 7', stage: 'aspect-ratio: 744 / 560' },
+  { slug: 'delivery-management-system', device: 'screen', style: 'grid-column: 8 / span 5; padding-top: 112px', stage: 'aspect-ratio: 524 / 560', scene: 'object-position: 30% 50%', deviceStyle: 'width: 64%' },
+  { slug: 'sipamor-mobile', device: 'phone', style: 'grid-column: 1 / span 5', stage: 'aspect-ratio: 524 / 620', scene: 'object-position: 100% 50%', deviceStyle: 'margin-left: 0; margin-right: 44%' },
+  { slug: 'hotel-management-system', device: 'screen', style: 'grid-column: 6 / span 7', stage: 'aspect-ratio: 744 / 620' },
+  { slug: 'software-payroll-kehadiran', device: 'screen', style: 'grid-column: 1 / span 6', stage: 'aspect-ratio: 634 / 440', deviceStyle: 'width: 56%' },
+  { slug: 'software-spa-massage', device: 'screen', style: 'grid-column: 7 / span 6', stage: 'aspect-ratio: 634 / 440', deviceStyle: 'width: 56%' },
+];
+---
+<Base lang={lang} {...meta[lang].home} current="home">
+  <Hero lang={lang} />
+
+  <section style="padding-top: 96px; padding-bottom: 104px">
+    <div class="wrap">
+      <div class="head" style="margin-bottom: 48px"><h2 class="d3">{t.clients.heading}</h2><p class="mute body">{t.clients.text}</p></div>
+      <Clients ids={homeClients} />
+    </div>
+  </section>
+
+  <section class="sec mist">
+    <div class="wrap">
+      <div class="head"><h2 class="d2">{s.heading}</h2><p class="mute body">{s.text}</p></div>
+      <div class="svc">
+        <a class="main dark" href={serviceUrl('custom', lang)}>
+          <svg viewBox="0 0 420 250" fill="none" stroke-width="2" aria-hidden="true" style="width: 100%; height: auto"><path d="M0 121h420M206 0v250" stroke="#474747"></path><g stroke="#ABABAB"><path d="M202 117V5L90 117ZM210 117h112L210 5ZM202 125H90l112 112Z"></path><path d="M202 33l-84 84M202 61l-56 56M202 89l-28 28M210 33l84 84M210 61l56 56M210 89l28 28M202 209l-84-84M202 181l-56-56M202 153l-28-28"></path></g><path d="M218 133h112L218 245Z" fill="#BE3826"></path></svg>
+          <div><h3 class="d3">{s.custom.title}</h3><p class="mute body">{s.custom.text}</p></div>
+        </a>
+        <a href={serviceUrl('web', lang)}>
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h42v34H3zM3 16h42M17 16v25"></path></svg>
+          <div><h3 class="d4">{s.web.title}</h3><p class="mute small">{s.web.text}</p></div>
+        </a>
+        <a href={serviceUrl('mobile', lang)}>
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 3h22v42H13zM13 36h22M22 40.500h4"></path></svg>
+          <div><h3 class="d4">{s.mobile.title}</h3><p class="mute small">{s.mobile.text}</p></div>
+        </a>
+        <a class="two" href={serviceUrl('enterprise', lang)}>
+          <svg width="104" height="48" viewBox="0 0 104 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 45V21h20v24M31 45V3h20v42M59 45V13h20v32M87 45V29h14v16M0 45h104"></path></svg>
+          <div><h3 class="d4">{s.enterprise.title}</h3><p class="mute small body">{s.enterprise.text}</p></div>
+        </a>
+        <a href={serviceUrl('desktop', lang)}>
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h42v28H3zM24 34v9M13 43h22"></path></svg>
+          <div><h3 class="d4">{s.desktop.title}</h3><p class="mute small">{s.desktop.text}</p></div>
+        </a>
+        <a href={serviceUrl('consulting', lang)}>
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M24 3 3 24l21 21 21-21ZM24 24v21M24 24h21"></path></svg>
+          <div><h3 class="d4">{s.consulting.title}</h3><p class="mute small">{s.consulting.text}</p></div>
+        </a>
+        <a href={serviceUrl('integration', lang)}>
+          <svg width="80" height="48" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 13h22v22H3zM55 13h22v22H55zM25 24h30M40 14v20"></path></svg>
+          <div><h3 class="d4">{s.integration.title}</h3><p class="mute small">{s.integration.text}</p></div>
+        </a>
+        <a href={serviceUrl('startups', lang)}>
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M24 3 38 17 24 31 10 17ZM10 25v8l14 12 14-12v-8"></path></svg>
+          <div><h3 class="d4">{s.startups.title}</h3><p class="mute small">{s.startups.text}</p></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="pic"><img src={about.src} width="1100" height="1200" alt={t.about.alt} loading="lazy"></div>
+    <div class="txt">
+      <h2 class="d2">{t.about.heading}</h2>
+      <p class="mute" style="margin-top: 28px">{t.about.text}</p>
+      <dl class="facts">{t.about.facts.map((f) => <div><dt>{f.title}</dt><dd class="mute small">{f.text}</dd></div>)}</dl>
+      <div><a class="btn btn-line" href={pageUrl('about', lang)}>{t.about.more}</a></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="head"><h2 class="d2">{t.families.heading}</h2><p class="mute body">{t.families.text}</p></div>
+      <ul class="quad sol">
+        {t.families.items.map((f, i) => (
+          <li class={`q${i + 1}`}><h3 class="d3">{f.title}</h3><p class="mute" style="margin: 8px 0 14px">{f.text}</p><ul class="list">{f.list.map((x) => <li>{x}</li>)}</ul></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec dark">
+    <div class="wrap">
+      <div class="head"><h2 class="d2">{t.projects.heading}</h2><p class="mute body">{t.projects.text}</p></div>
+      <div class="g12" style="row-gap: 88px">
+        {cards.map((c) => <ProjectCard lang={lang} {...c} {...t.projects.items[c.slug]} view={t.projects.view} />)}
+      </div>
+      <div class="full" style="margin-top: 88px"><a class="btn btn-line" href={pageUrl('projects', lang)}>{t.projects.all}</a></div>
+    </div>
+  </section>
+
+  <section class="sec mist">
+    <div class="wrap">
+      <div class="head"><h2 class="d2">{t.tech.heading}</h2><p class="mute body">{t.tech.text}</p></div>
+      <ul class="led">{t.tech.items.map((x) => <li><h3 class="d3">{x.title}</h3><p class="d4">{x.tools}</p><p class="mute">{x.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="head"><h2 class="d2">{t.process.heading}</h2><p class="mute body">{t.process.text}</p></div>
+      <ol class="steps">{t.process.steps.map((x, i) => <li class={`s${i + 1}`}><span class="num">0{i + 1}</span><h3 class="d3">{x.title}</h3><p class="mute">{x.text}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="sec dark">
+    <div class="wrap g12" style="row-gap: 48px">
+      <h2 class="d2" style="grid-column: 1 / span 5">{t.why.heading}</h2>
+      <ul class="why" style="grid-column: 6 / span 7" data-accordion>
+        {t.why.items.map((x, i) => (
+          <li><button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`why-${i}`}>{x.title}<span class="pm" aria-hidden="true"></span></button><p class="ans mute" id={`why-${i}`} hidden={i !== 0}>{x.text}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <h2 class="d3" style="margin-bottom: 56px">{t.quotes.heading}</h2>
+      <div style="min-height: 190px; max-width: 1080px" aria-live="polite">
+        {t.quotes.items.map((q, i) => <blockquote class="quote" data-quote hidden={i !== 0}>{q.quote}</blockquote>)}
+      </div>
+      <div class="who">
+        {t.quotes.items.map((q, i) => <button type="button" data-quote-pick aria-pressed={i === 0 ? 'true' : 'false'}><b>{q.name}</b><span class="mute small">{q.role}</span></button>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="dark cta sec">
+    <div class="wrap copy">
+      <h2 class="d1" style="max-width: 9.5em">{t.cta.heading}</h2>
+      <p class="lead" style="color: #D2D2D2; margin: 28px 0 40px; max-width: 28em">{t.cta.text}</p>
+      <div class="full"><a class="btn btn-red" href={pageUrl('contact', lang)}>{t.cta.button}</a></div>
+    </div>
+    <img class="art" src={cta.src} width="1300" height="1000" alt="" loading="lazy">
+  </section>
+</Base>
+
+<script>
+  import { accordion } from '../scripts/accordion';
+  import { reveal } from '../scripts/reveal';
+  accordion();
+  reveal();
+
+  const quotes = document.querySelectorAll<HTMLElement>('[data-quote]');
+  const picks = document.querySelectorAll<HTMLButtonElement>('[data-quote-pick]');
+  picks.forEach((pick, i) => pick.addEventListener('click', () => {
+    picks.forEach((p, n) => p.setAttribute('aria-pressed', String(n === i)));
+    quotes.forEach((q, n) => { q.hidden = n !== i; });
+  }));
+</script>

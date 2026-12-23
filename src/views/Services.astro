@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import { meta } from '../i18n/meta';
+import Cta from '../components/Cta.astro';
+import scene from '../assets/scenes/property.webp';
+import { serviceIds, type Lang } from '../i18n/site';
+import { services } from '../i18n/services';
+import { ui } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = services[lang];
+---
+<Base lang={lang} {...meta[lang].services} current="services">
+  <section class="dark phero">
+    <div class="wrap">
+      <h1 class="d1" style="max-width: 11em">{t.heading}</h1>
+      <p class="lead">{t.lead}</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap g12" style="row-gap: 48px">
+      <div style="grid-column: 1 / span 4"><h2 class="d2">{t.what.title}</h2><p class="mute" style="margin-top: 24px">{t.what.text}</p></div>
+      <ul class="svcx" style="grid-column: 6 / span 7" data-accordion>
+        {serviceIds.map((id, i) => (
+          <li id={id} style="border-top: 1px solid #D2D2D2">
+            <button type="button" class="d3" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`${id}-text`} style="display: flex; justify-content: space-between; align-items: center; gap: 24px; width: 100%; min-height: 104px; padding: 24px 0"><span>{ui[lang].services[id]}</span><span class="pm" aria-hidden="true"></span></button>
+            <div id={`${id}-text`} style="padding: 0 0 44px" hidden={i !== 0}>
+              <p class="lead">{t.items[id].text}</p>
+              <dl class="facts" style="margin: 32px 0 0"><div><dt>{t.when}</dt><dd class="mute">{t.items[id].when}</dd></div><div><dt>{t.get}</dt><dd class="mute">{t.items[id].get}</dd></div></dl>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="split dark">
+    <div class="pic"><img src={scene.src} width="1200" height="900" alt={t.change.alt} loading="lazy"></div>
+    <div class="txt">
+      <h2 class="d2">{t.change.heading}</h2>
+      <dl class="facts" style="grid-template-columns: minmax(0,1fr)">{t.change.items.map((x) => <div><dt>{x.title}</dt><dd class="mute">{x.text}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="head"><h2 class="d2">{t.process.heading}</h2><p class="mute body">{t.process.text}</p></div>
+      <ol class="steps">{t.process.steps.map((x, i) => <li class={`s${i + 1}`}><span class="num">0{i + 1}</span><h3 class="d3">{x.title}</h3><p class="mute">{x.text}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="sec mist">
+    <div class="wrap g12" style="row-gap: 48px">
+      <h2 class="d2" style="grid-column: 1 / span 4">{t.faq.heading}</h2>
+      <ul class="rows" style="grid-column: 6 / span 7">{t.faq.items.map((x) => <li><h3 class="d4">{x.title}</h3><p class="mute">{x.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <Cta lang={lang} heading={t.cta} />
+</Base>
+
+<script>
+  import { accordion } from '../scripts/accordion';
+  accordion();
+</script>

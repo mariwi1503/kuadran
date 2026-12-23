@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects, type ProjectSlug } from '../data/projects';
+import { pageUrl, type Lang } from '../i18n/site';
+import { projectsCopy } from '../i18n/projects';
+import { details, labels } from '../i18n/project-details';
+
+interface Props { lang: Lang; slug: ProjectSlug }
+const { lang, slug } = Astro.props;
+const project = projects[slug];
+const t = labels[lang];
+const d = details[lang][slug];
+if (!d) throw new Error(`No ${lang} case study for ${slug}`);
+const two = 'display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 64px 96px';
+---
+<Base lang={lang} title={`${project.name} | Kuadran Teknologi`} description={d.lead} current="projects">
+  <section class="dark phero" style="padding-bottom: 72px">
+    <div class="wrap">
+      <a class="lnk" href={pageUrl('projects', lang)} style="margin-bottom: 28px">{t.all}</a>
+      <h1 class="d1">{project.name}</h1>
+      <p class="lead">{d.lead}</p>
+    </div>
+  </section>
+  <section class="dark"><div class="stage" style="aspect-ratio: 1440 / 760"><img src={project.scene.src} alt={d.sceneAlt}><div class="phone" style="width: 290px"><Photo id={project.photo} alt={d.mainAlt} eager /></div></div></section>
+
+  <section class="sec">
+    <div class="wrap g12" style="row-gap: 48px">
+      <dl class="facts" style="grid-column: 1 / span 4; grid-template-columns: minmax(0,1fr); margin: 0; align-content: start">
+        {d.facts.map((x, i) => <div><dt>{t.facts[i]}</dt><dd class="mute">{x}</dd></div>)}
+      </dl>
+      <div style="grid-column: 6 / span 7">
+        <h2 class="d2">{t.overview}</h2>
+        <p class="lead" style="margin-top: 28px">{d.overview}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist">
+    <div class="wrap" style={two}>
+      {[[t.challenge, d.challenge], [t.solution, d.solution]].map(([heading, text]) => (
+        <div><h2 class="d2">{heading}</h2>{(text as string[]).map((p, i) => <p class="mute body" style={`margin-top: ${i ? 16 : 24}px`}>{p}</p>)}</div>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <h2 class="d2" style="margin-bottom: 56px">{t.features}</h2>
+      <ul class="rows">{d.features.map((x) => <li><h3 class="d3">{x.title}</h3><p class="mute">{x.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="sec dark">
+    <div class="wrap">
+      <h2 class="d2" style="margin-bottom: 72px">{t.screens}</h2>
+      <div class="shots">{d.screens.map((x) => <div class="phone"><Photo id={x.photo} alt={x.alt} /></div>)}</div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap" style={two}>
+      <div><h2 class="d2">{t.technology}</h2><p class="mute body" style="margin-top: 24px">{d.technology}</p></div>
+      {d.outcomes && <div><h2 class="d2">{t.outcomes}</h2><p class="mute body" style="margin-top: 24px">{d.outcomes}</p></div>}
+    </div>
+  </section>
+
+  <section class="sec mist">
+    <div class="wrap">
+      <h2 class="d2" style="margin-bottom: 56px">{t.related}</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 64px 24px">
+        {d.related.map((s) => <ProjectCard slug={s} lang={lang} {...projectsCopy[lang].items[s]} view={t.view} stage="aspect-ratio: 4 / 3" />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { reveal } from '../scripts/reveal';
+  reveal();
+</script>
